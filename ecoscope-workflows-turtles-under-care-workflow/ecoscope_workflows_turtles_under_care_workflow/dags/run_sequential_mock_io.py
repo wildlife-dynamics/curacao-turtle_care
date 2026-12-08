@@ -47,7 +47,6 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_single_value_widget_single_view as create_single_value_widget_single_view,
 )
-from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.skip import never as never
@@ -58,6 +57,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     extract_turtle_care_fields as extract_turtle_care_fields,
+)
+from ecoscope_workflows_ext_curacao.tasks import (
+    gather_curacao_dashboard as gather_curacao_dashboard,
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     generate_turtle_care_report as generate_turtle_care_report,
@@ -601,7 +603,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -625,7 +627,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                never,
+                any_dependency_skipped,
             ],
             unpack_depth=1,
         )
@@ -682,15 +684,14 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     dashboard = (
-        task(gather_dashboard)
+        task(gather_curacao_dashboard)
         .validate()
         .set_task_instance_id("dashboard")
         .handle_errors()
         .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
+                never,
             ],
             unpack_depth=1,
         )
