@@ -68,16 +68,14 @@
       "additionalProperties": false,
       "properties": {
         "event_states": {
-          "default": null,
-          "description": "Choose to analyze events with a certain state. If left empty, events of all states will be analyzed",
-          "ecoscope:advanced": true,
+          "default": [
+            "active"
+          ],
+          "description": "Choose which event states to include. If left empty, events of all states will be included.\n",
+          "ecoscope:advanced": false,
           "items": {
             "type": "string",
             "oneOf": [
-              {
-                "const": "new",
-                "title": "New"
-              },
               {
                 "const": "active",
                 "title": "Active"
@@ -85,10 +83,6 @@
               {
                 "const": "resolved",
                 "title": "Resolved"
-              },
-              {
-                "const": "review",
-                "title": "Review"
               }
             ]
           },
@@ -101,38 +95,13 @@
       "type": "object",
       "title": "Fetch Turtle Care Events"
     },
-    "state_filter": {
-      "additionalProperties": false,
-      "properties": {
-        "values": {
-          "default": [
-            "active"
-          ],
-          "description": "Choose which event states to include. If left empty, events of all states will be included.\n",
-          "items": {
-            "type": "string",
-            "enum": [
-              "active",
-              "resolved"
-            ]
-          },
-          "title": "State",
-          "type": "array",
-          "uniqueItems": true,
-          "minItems": 1
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": ""
-    },
     "groupers": {
       "additionalProperties": false,
       "properties": {
         "groupers": {
           "default": [
             {
-              "index_name": "dispositon_location"
+              "index_name": "disposition_location"
             }
           ],
           "description": "Specify how the data should be grouped to create the views for your dashboard. This field is optional; if left blank, all the data will appear in a single view.\n",
@@ -279,7 +248,7 @@
           "type": "string",
           "oneOf": [
             {
-              "const": "dispositon_location",
+              "const": "disposition_location",
               "title": "Disposition Location"
             },
             {
@@ -315,7 +284,6 @@
       "er_client",
       "time_range",
       "all_events",
-      "state_filter",
       "groupers",
       "report_template_path"
     ]

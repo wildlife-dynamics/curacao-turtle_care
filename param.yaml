@@ -4,16 +4,14 @@ workflow_details:
 er_client:
   data_source:
     name: curacao
-# until also doubles as "today" for computing days_in_care — keep it current
-# for accurate results on each real run.
 time_range:
   since: "2025-01-01T00:00:00.000Z"
   until: "2026-08-10T00:00:00.000Z"
-state_filter:
-  values:
+all_events:
+  event_states:
     - active
 groupers:
   groupers:
-    - index_name: dispositon_location
+    - index_name: disposition_location
 report_template_path:
   var: "/Users/zak/Documents/w-dynamics/curacao-turtle_care/resources/templates/turtle_care_template.docx"
