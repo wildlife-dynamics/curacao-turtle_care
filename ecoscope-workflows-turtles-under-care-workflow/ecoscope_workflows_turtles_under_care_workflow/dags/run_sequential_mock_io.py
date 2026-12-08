@@ -29,15 +29,13 @@ get_events = create_func_magicmock(  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    filter_row_values as filter_row_values,
-)
 
 process_events_details = create_func_magicmock(  # 🧪
     anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="process_events_details",  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.analysis import dataframe_count as dataframe_count
+from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
 from ecoscope.platform.tasks.groupby import split_groups as split_groups
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.results import (
@@ -62,6 +60,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
 )
 from ecoscope_workflows_ext_custom.tasks.io import (
     remove_file_scheme as remove_file_scheme,
+)
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    filter_row_values as filter_row_values,
 )
 
 
@@ -159,23 +160,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    state_filter = (
-        task(filter_row_values)
-        .validate()
-        .set_task_instance_id("state_filter")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=all_events, column="state", **(params.get("state_filter") or {}))
-        .call()
-    )
-
     groupers = (
         task(set_groupers)
         .validate()
@@ -224,7 +208,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             unpack_depth=1,
         )
         .partial(
-            df=state_filter,
+            df=all_events,
             client=er_client,
             map_to_titles=False,
             ordered=False,
@@ -269,7 +253,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             df=turtles_df,
-            column="dispositon_location",
+            column="disposition_location",
             values=["Rescue Center", "Sea Aquarium"],
             **(params.get("under_care_df") or {}),
         )
@@ -380,7 +364,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
                 any_dependency_skipped,
             ],
             unpack_depth=1,
@@ -464,7 +447,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             raise_if_not_found=True,
             duplicate_strategy="suffix",
             retain_columns=[
-                "dispositon_location",
+                "disposition_location",
                 "turtle_number",
                 "pit_tag",
                 "specie",
@@ -480,7 +463,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "abnormalities",
             ],
             rename_columns={
-                "dispositon_location": "Disposition Location",
+                "disposition_location": "Disposition Location",
                 "turtle_number": "Turtle number",
                 "pit_tag": "Pit Tag",
                 "specie": "Species",
@@ -586,141 +569,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    total_turtles_count_report = (
-        task(dataframe_count)
-        .validate()
-        .set_task_instance_id("total_turtles_count_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=under_care_df, **(params.get("total_turtles_count_report") or {}))
-        .call()
-    )
-
-    fp_turtles_report = (
-        task(filter_row_values)
-        .validate()
-        .set_task_instance_id("fp_turtles_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=under_care_df,
-            column="fibropapillomatosis",
-            values=["yes"],
-            **(params.get("fp_turtles_report") or {}),
-        )
-        .call()
-    )
-
-    fp_count_report = (
-        task(dataframe_count)
-        .validate()
-        .set_task_instance_id("fp_count_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(df=fp_turtles_report, **(params.get("fp_count_report") or {}))
-        .call()
-    )
-
-    fp_display_df_report = (
-        task(map_values)
-        .validate()
-        .set_task_instance_id("fp_display_df_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=under_care_df,
-            column_name="fibropapillomatosis",
-            value_map={"yes": "Y", "no": "N"},
-            missing_values="replace",
-            replacement="",
-            **(params.get("fp_display_df_report") or {}),
-        )
-        .call()
-    )
-
-    turtle_care_table_report = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("turtle_care_table_report")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=fp_display_df_report,
-            drop_columns=[],
-            raise_if_not_found=True,
-            duplicate_strategy="suffix",
-            retain_columns=[
-                "dispositon_location",
-                "turtle_number",
-                "pit_tag",
-                "specie",
-                "fibropapillomatosis",
-                "days_in_care",
-                "date",
-                "weight_kg",
-                "curved_carapace_length_cm",
-                "curved_carapace_width_cm",
-                "straight_carapace_length_cm",
-                "straight_carapace_width_cm",
-                "tail_length_cm",
-                "abnormalities",
-            ],
-            rename_columns={
-                "dispositon_location": "Disposition Location",
-                "turtle_number": "Turtle number",
-                "pit_tag": "Pit Tag",
-                "specie": "Species",
-                "fibropapillomatosis": "FP (Y/N)",
-                "days_in_care": "Days in care",
-                "date": "Measurement Date",
-                "weight_kg": "Weight (kg)",
-                "curved_carapace_length_cm": "Curved Carapace Length (cm)",
-                "curved_carapace_width_cm": "Curved Carapace Width (cm)",
-                "straight_carapace_length_cm": "Straight Carapace Length (cm)",
-                "straight_carapace_width_cm": "Straight Carapace Width (cm)",
-                "tail_length_cm": "Tail Length (cm)",
-                "abnormalities": "Abnormalities",
-            },
-            **(params.get("turtle_care_table_report") or {}),
-        )
-        .call()
-    )
-
     norm_output_dir = (
         task(remove_file_scheme)
         .validate()
@@ -741,6 +589,30 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    report_inputs = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("report_inputs")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[
+                turtle_care_table_df,
+                total_turtles_count,
+                fp_count,
+                grouped_turtles,
+            ],
+            **(params.get("report_inputs") or {}),
+        )
+        .call()
+    )
+
     docx_report = (
         task(generate_turtle_care_report)
         .validate()
@@ -755,14 +627,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         )
         .partial(
             time_range=time_range,
-            turtle_care_table=turtle_care_table_report,
-            total_turtles_count=total_turtles_count_report,
-            fp_count=fp_count_report,
             template_path=report_template_path,
             output_dir=norm_output_dir,
+            groupers=groupers,
             **(params.get("docx_report") or {}),
         )
-        .call()
+        .mapvalues(
+            argnames=[
+                "turtle_care_table",
+                "total_turtles_count",
+                "fp_count",
+                "group_df",
+            ],
+            argvalues=report_inputs,
+        )
     )
 
     dashboard = (

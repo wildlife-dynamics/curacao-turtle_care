@@ -101,23 +101,6 @@
       "type": "object",
       "title": "Fetch Turtle Care Events"
     },
-    "state_filter": {
-      "additionalProperties": false,
-      "properties": {
-        "values": {
-          "default": null,
-          "description": "The values to keep. If None, no filtering is applied.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Values",
-          "type": "array"
-        }
-      },
-      "required": [],
-      "type": "object",
-      "title": ""
-    },
     "groupers": {
       "additionalProperties": false,
       "properties": {
@@ -296,7 +279,6 @@
       "er_client",
       "time_range",
       "all_events",
-      "state_filter",
       "groupers",
       "report_template_path"
     ]

@@ -5,12 +5,12 @@
 
 ```yaml
 # fingerprint:
-artifacts_sha256_basic: 139a07f0a9e6e444078d5bc906cfd6c93719ab1acc6afacba959809b98eb96d5
-artifacts_sha256_strict: 4b686eb3d88aaffc02b727b7a9ddc4a92a3ba858cf429eed9cfe2973f7501f8e
+artifacts_sha256_basic: 470e25629ab850c7cff7b1f4a10c8e53b2c084c7d733b697332f5ff16d0b5af3
+artifacts_sha256_strict: cd2ba1636d7a1bef48d094bc0e4e64323a73d0ca54aea634a015d21c703116c3
 installed_requirements:
 - channel: https://repo.prefix.dev/ecoscope-workflows/
   name: ecoscope-platform
-  version: {version: ==2.27.1}
+  version: {version: ==2.28.0}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-custom
   version: {version: ==0.1.5}
@@ -19,9 +19,9 @@ installed_requirements:
   version: {version: ==0.9.2}
 - channel: https://repo.prefix.dev/ecoscope-workflows-custom/
   name: ecoscope-workflows-ext-curacao
-  version: {version: ==0.0.9}
-params_sha256: aab396cd2520f3d84111563aea802046f28d681986f48c37eb02399556f05564
-spec_sha256: db69d4594911376d5b3f081fd33ad3cee7b01468b6fe96e069f0f74932e331c0
+  version: {version: ==0.0.14}
+params_sha256: cbef3b86c95a1a1d0609c6621fc20c2cdf2de97d4c144f80324935303117089d
+spec_sha256: c42afa99712b273fc02cd0f627916f2cd07476a5c1440fff85e9c638f6cc64c0
 
 ```
 
