@@ -1,0 +1,19 @@
+base:
+  name: Base Test Case
+  description: Turtles under care with synthetic mock-IO turtle data forms (mock-io/).
+  params:
+    workflow_details:
+      name: Turtles Under Care
+      description: Daily operations — turtles currently in care across rescue facilities
+    er_client:
+      data_source:
+        name: mep_dev
+    time_range:
+      since: '2026-06-01T00:00:00Z'
+      until: '2026-12-31T23:59:59Z'
+    all_events:
+      event_states:
+      - active
+    groupers:
+      groupers:
+      - index_name: disposition_location

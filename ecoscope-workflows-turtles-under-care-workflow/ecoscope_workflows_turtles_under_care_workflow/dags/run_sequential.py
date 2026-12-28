@@ -3,7 +3,6 @@ import os
 from typing import Any
 
 from ecoscope.platform.tasks.analysis import dataframe_count as dataframe_count
-from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
 from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
@@ -42,6 +41,9 @@ from ecoscope_workflows_ext_curacao.tasks import (
 )
 from ecoscope_workflows_ext_curacao.tasks import (
     generate_turtle_care_report as generate_turtle_care_report,
+)
+from ecoscope_workflows_ext_curacao.tasks import (
+    load_curacao_report_template as load_curacao_report_template,
 )
 from ecoscope_workflows_ext_custom.tasks.io import (
     remove_file_scheme as remove_file_scheme,
@@ -165,7 +167,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     report_template_path = (
-        task(set_string_var)
+        task(load_curacao_report_template)
         .validate()
         .set_task_instance_id("report_template_path")
         .handle_errors()
@@ -177,7 +179,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("report_template_path") or {}))
+        .partial(template="turtle_care", **(params.get("report_template_path") or {}))
         .call()
     )
 

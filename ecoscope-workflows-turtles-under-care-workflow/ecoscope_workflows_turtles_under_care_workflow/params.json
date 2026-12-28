@@ -128,20 +128,6 @@
       "type": "object",
       "required": [],
       "title": "Set Groupers"
-    },
-    "report_template_path": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "",
-          "type": "string"
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": "Report Template Path"
     }
   },
   "$defs": {
@@ -279,8 +265,7 @@
       "er_client",
       "time_range",
       "all_events",
-      "groupers",
-      "report_template_path"
+      "groupers"
     ]
   },
   "additionalProperties": false
