@@ -27,8 +27,10 @@ get_events = create_func_magicmock(  # 🧪
     anchor="ecoscope.platform.tasks.io",  # 🧪
     func_name="get_events",  # 🧪
 )  # 🧪
-from ecoscope.platform.tasks.config import set_string_var as set_string_var
 from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
+from ecoscope_workflows_ext_curacao.tasks import (
+    load_curacao_report_template as load_curacao_report_template,
+)
 
 process_events_details = create_func_magicmock(  # 🧪
     anchor="ecoscope.platform.tasks.io",  # 🧪
@@ -184,7 +186,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
     )
 
     report_template_path = (
-        task(set_string_var)
+        task(load_curacao_report_template)
         .validate()
         .set_task_instance_id("report_template_path")
         .handle_errors()
@@ -196,7 +198,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("report_template_path") or {}))
+        .partial(template="turtle_care", **(params.get("report_template_path") or {}))
         .call()
     )
 

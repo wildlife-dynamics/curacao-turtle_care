@@ -7,6 +7,45 @@
 # deceased, etc.) are excluded.
 
 id: turtles_under_care
+metadata:
+  name: Turtles Under Care
+  description: >-
+    Daily check for Curaçao's sea turtle rescue work. Lists the turtles currently in care
+    at the Rescue Center or Sea Aquarium from EarthRanger turtle data forms, with intake
+    measurements, days in care and health flags such as fibropapillomatosis, on a
+    dashboard and in a Word report.
+  maintainers:
+    - name: Zakariya Husayn
+      email: zakariya@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: Turtles Under Care Dashboard
+      type: dashboard
+      description: >-
+        Total turtles in care, turtles with fibropapillomatosis, and a table of each
+        turtle, with a tab per disposition location.
+      indicators:
+        - name: Sea turtles in care
+    - name: Turtles Under Care Table
+      type: plot
+      description: >-
+        One row per turtle: number, species, intake date, days in care, measurements and
+        health flags.
+      indicators:
+        - name: Sea turtles in care
+    - name: Turtles Under Care Report
+      type: file
+      description: >-
+        A Word report per facility with the counts and turtle table, also offered as a
+        dashboard download.
+      indicators:
+        - name: Sea turtles in care
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/curacao-turtle_care
+  documentation: https://github.com/wildlife-dynamics/curacao-turtle_care#readme
+  readme: README.md
+  keywords: [sea-turtles, rescue, rehabilitation, curacao]
+  thumbnail: resources/thumbnail.png
 
 requirements:
   - name: ecoscope-platform
@@ -19,7 +58,7 @@ requirements:
     version: 0.9.2
     channel: conda-forge
   - name: ecoscope-workflows-ext-curacao
-    version: "0.0.16"
+    version: "0.0.17"
     channel: https://repo.prefix.dev/ecoscope-workflows-custom/
 
 rjsf-overrides:
@@ -48,13 +87,6 @@ rjsf-overrides:
     groupers.properties.groupers.default:
       - index_name: disposition_location
 
-    # ── Word Report ───────────────────────────────────────────────────────────────
-    report_template_path.properties.var.title: Report Template Path
-    report_template_path.properties.var.description: >
-      Path or URL to the .docx Jinja2 template used for the turtles-under-care
-      Word report.
-    report_template_path.properties.var.default: "https://raw.githubusercontent.com/wildlife-dynamics/curacao-turtle_care/main/resources/templates/turtle_care_template.docx"
-    report_template_path.properties.var.ecoscope:advanced: true
 
   $defs:
     ValueGrouper.properties.index_name.oneOf:
@@ -116,9 +148,11 @@ workflow:
     id: groupers
     task: set_groupers
 
-  - name: Report Template Path
+  - name: Report Template
     id: report_template_path
-    task: set_string_var
+    task: load_curacao_report_template
+    partial:
+      template: turtle_care
 
   - name: Process Event Details
     id: all_events_processed

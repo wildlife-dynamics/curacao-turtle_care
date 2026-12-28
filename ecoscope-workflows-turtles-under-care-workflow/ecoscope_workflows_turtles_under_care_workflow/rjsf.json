@@ -120,23 +120,6 @@
       "type": "object",
       "required": [],
       "title": "Set Groupers"
-    },
-    "report_template_path": {
-      "additionalProperties": false,
-      "properties": {
-        "var": {
-          "title": "Report Template Path",
-          "type": "string",
-          "description": "Path or URL to the .docx Jinja2 template used for the turtles-under-care Word report.\n",
-          "default": "https://raw.githubusercontent.com/wildlife-dynamics/curacao-turtle_care/main/resources/templates/turtle_care_template.docx",
-          "ecoscope:advanced": true
-        }
-      },
-      "required": [
-        "var"
-      ],
-      "type": "object",
-      "title": "Report Template Path"
     }
   },
   "$defs": {
@@ -284,8 +267,7 @@
       "er_client",
       "time_range",
       "all_events",
-      "groupers",
-      "report_template_path"
+      "groupers"
     ]
   },
   "additionalProperties": false
